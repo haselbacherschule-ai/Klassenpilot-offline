@@ -1,0 +1,9 @@
+KlassenPilot Version 8 – Offline-Testpaket
+
+1. Die Dateien gemeinsam auf einem HTTPS-Webserver bereitstellen (index.html, sw.js, manifest.webmanifest).
+2. Die HTTPS-Adresse einmal auf dem iPhone in Safari öffnen und vollständig laden.
+3. Über Teilen > Zum Home-Bildschirm die neue Version hinzufügen.
+4. Flugmodus einschalten, App schließen und erneut über das neue Symbol starten.
+5. Testnote speichern und App neu öffnen. Danach Flugmodus ausschalten.
+
+WICHTIG: Ein lokaler Python-HTTP-Server im WLAN reicht für die Service-Worker-Installation auf dem iPhone nicht aus. Ein HTTPS-Hosting ist erforderlich. Die App synchronisiert noch NICHT zwischen PC und iPhone. Die Daten liegen weiterhin separat im jeweiligen Browser. Keine echten Schülerdaten verwenden, bevor Sicherung, Datenschutz und Datenaustausch geprüft sind. Die alte Installation nicht vor dem Test löschen.
