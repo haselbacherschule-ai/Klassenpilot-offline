@@ -1,0 +1,9 @@
+KlassenPilot 9.1 – Offline-Paket
+
+Dieses ZIP enthält nur die Programmdateien, KEINE Schülerdaten.
+
+WICHTIG: Für die Installation als Offline-Web-App auf dem iPhone muss der komplette Ordner über eine HTTPS-Webadresse bereitgestellt werden. Eine Übertragung mit LocalSend allein installiert keine PWA. Beim ersten Besuch muss eine Internetverbindung bestehen. Danach Offline-Funktion im Flugmodus testen.
+
+Die Daten werden im Browser auf dem jeweiligen Gerät gespeichert; sie wechseln nicht automatisch zwischen verschiedenen Adressen oder Installationen. Vor jeder Umstellung JSON-Sicherung exportieren. Bestehende App und Sicherung nicht löschen.
+
+Dieses Paket ist nicht im iPhone-Betrieb getestet. Bitte zunächst ausschließlich mit fiktiven Testdaten prüfen und keine echten Schülernoten in einer ungetesteten Installation erfassen.

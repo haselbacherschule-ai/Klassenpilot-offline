@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="theme-color" content="#173b60"><link rel="manifest" href="./manifest.webmanifest"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KlassenPilot – Notenverwaltung</title><style>
 :root{font-family:system-ui,Arial;color:#17283d;background:#f2f5f9}*{box-sizing:border-box}body{margin:0}header{background:#173b60;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-size:23px}main{max-width:1100px;margin:22px auto;padding:0 16px}.panel{background:white;border:1px solid #dce4ee;border-radius:15px;padding:19px;margin-bottom:16px;box-shadow:0 3px 12px #173b6010}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}input,select,textarea,button{font:inherit}input:not([type=range]):not([type=checkbox]),select,textarea{width:100%;padding:10px;border:1px solid #bdcad9;border-radius:9px;background:white}button{border:0;border-radius:9px;padding:10px 13px;background:#1768a6;color:white;cursor:pointer}button.secondary{background:#e7eef6;color:#234562}button.danger{background:#a33131}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}nav button{background:#e2eaf4;color:#244764}nav button.active{background:#1768a6;color:white}.student{display:flex;justify-content:space-between;align-items:center;padding:9px;border-bottom:1px solid #e9edf2;gap:8px}.student button{flex:none}.muted{color:#617287;font-size:13px}.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chip{background:#edf2f7;color:#28435c;text-align:left}.chip.selected{background:#d4f2e1;color:#115c37;outline:2px solid #2b9760}.range{width:100%;accent-color:#27855c}.grade{font-size:24px;font-weight:750}.hidden{display:none}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #e3eaf1;text-align:left}small{color:#667}textarea{min-height:75px}#printArea{display:none}@media(max-width:650px){.grid,.three{grid-template-columns:1fr}.chips{grid-template-columns:1fr}header{padding:15px}}@media print{header,main{display:none!important}#printArea{display:block!important;font-family:Arial;padding:12mm}#printArea table{font-size:12px}}
-</style></head><body><header><div><h1>📘 KlassenPilot</h1><div style="font-size:12px;opacity:.85">Leistungen & Beobachtungen</div></div><span>Version 9.0</span></header><main>
+</style></head><body><header><div><h1>📘 KlassenPilot</h1><div style="font-size:12px;opacity:.85">Leistungen & Beobachtungen</div></div><span>Version 9.1</span></header><main>
 <div class="panel"><div class="grid"><div><label>Klasse</label><select id="klass"></select></div><div><label>Fach</label><select id="fach"></select></div></div><p class="muted">Testdaten sind fiktiv. Speicherung nur in diesem Browser auf diesem Gerät – keine Synchronisierung.</p></div>
 <nav id="nav"><button data-tab="erfassung" class="active">Schnellerfassung</button><button data-tab="noten">Notenübersicht</button><button data-tab="klassenarbeit">Klassenarbeiten</button><button data-tab="sport">Sportdisziplinen</button><button data-tab="berichte">Schülerbericht</button><button data-tab="verwaltung">Verwaltung</button><button data-tab="archiv">Archiv</button></nav>
 <section id="erfassung"><div class="grid"><div class="panel"><h3>Schülerliste</h3><div id="students"></div></div><div class="panel"><h3 id="chosen">Schüler auswählen</h3><label>Leistungsart</label><select id="art"><option>Mündliche Mitarbeit</option><option>Schriftliche Leistung</option><option>Praktische Leistung</option><option>Sonstige Leistung</option></select><div id="sliderBox"><p>Note: <span class="grade" id="gradeLabel">2,0</span></p><input class="range" type="range" min="1" max="6" step=".1" value="2" id="gradeSlider"><div class="row muted"><span>🟢 1 sehr gut</span><span style="text-align:center">🟡 3</span><span style="text-align:right">🔴 6</span></div></div><div id="numberBox" class="hidden"><label>Note (1,0 bis 6,0)</label><input id="gradeInput" type="number" min="1" max="6" step=".1" value="2"></div><p><label><input id="withGrade" type="checkbox" checked> Note zu diesem Eintrag speichern</label></p><h4>Beobachtungen (mehrere möglich)</h4><div id="chips" class="chips"></div><p><label>Freie Bemerkung</label><textarea id="comment" placeholder="Optional"></textarea></p><button id="save">Eintrag speichern</button><p class="muted" id="feedback"></p></div></div></section>
@@ -244,4 +244,60 @@ const baseR=render;render=function(){const prior=$('reportStudent').value;baseR(
 ensure();persist();render();
 })();
 
-</script></body></html>
+</script>
+<script>
+/* KlassenPilot 9.1 — safe, additive interface improvements; retains storage key. */
+(function(){
+'use strict';
+const esc = window.safe || (x=>String(x));
+const css=document.createElement('style');
+css.textContent=`
+#sportTable,#socialTable,#kpQuickGrid,#gradesTable .kp-table {position:relative;overflow-x:auto;max-width:100%}
+#sportTable table,#socialTable table,#kpQuickGrid table,#gradesTable .kp-table table {border-collapse:separate;border-spacing:0;min-width:max-content}
+#sportTable th:first-child,#sportTable td:first-child,#socialTable th:first-child,#socialTable td:first-child,#kpQuickGrid th:first-child,#kpQuickGrid td:first-child,#gradesTable .kp-table th:first-child,#gradesTable .kp-table td:first-child {position:sticky;left:0;z-index:2;background:#fff;min-width:140px;box-shadow:2px 0 3px #17283d18}
+#sportTable th:first-child,#socialTable th:first-child,#kpQuickGrid th:first-child,#gradesTable .kp-table th:first-child {z-index:3;background:#edf2f7}
+#kpStudentManage .kp-student-manage{display:flex;gap:7px;align-items:center;padding:8px 0;border-bottom:1px solid #e3eaf1;flex-wrap:wrap}
+#kpStudentManage .kp-student-manage strong{flex:1;min-width:145px}
+#kpStudentManage .kp-student-manage button{flex:none;padding:7px 10px}
+`;
+document.head.appendChild(css);
+const manage=document.createElement('div');
+manage.id='kpStudentManage';manage.className='panel';
+manage.innerHTML='<h3>Schüler verwalten</h3><p class="muted">Namen korrigieren oder Schüler in der Liste nach oben und unten verschieben. Bereits gespeicherte Leistungen bleiben durch die unveränderte Schüler-ID zugeordnet. Schüler archivieren kannst du weiterhin in der Schnellerfassung.</p><div id="kpManageStudentsList"></div>';
+const section=document.getElementById('verwaltung');
+const importPanel=[...section.querySelectorAll('.panel')].find(x=>x.textContent.includes('Schüler hinzufügen / importieren'));
+if(importPanel)section.insertBefore(manage,importPanel);
+else section.appendChild(manage);
+function redrawManage(){
+ const box=document.getElementById('kpManageStudentsList');
+ const c=current();if(!c){box.textContent='Keine Klasse gewählt.';return}
+ box.innerHTML=c.students.map((st,i)=>'<div class="kp-student-manage"><strong>'+safe(st.name)+'</strong><button type="button" class="secondary" data-kp-rename="'+i+'">Umbenennen</button><button type="button" class="secondary" data-kp-move="'+i+'" data-dir="-1" '+(i===0?'disabled':'')+' title="Nach oben">↑</button><button type="button" class="secondary" data-kp-move="'+i+'" data-dir="1" '+(i===c.students.length-1?'disabled':'')+' title="Nach unten">↓</button></div>').join('')||'<p class="muted">Keine Schüler in dieser Klasse.</p>';
+}
+manage.addEventListener('click',e=>{
+ const ren=e.target.closest('[data-kp-rename]'),mov=e.target.closest('[data-kp-move]');const c=current();
+ if(ren){const idx=Number(ren.dataset.kpRename),st=c.students[idx];if(!st)return;
+  const answer=prompt('Neuer Name für diesen Schüler:',st.name);
+  if(answer===null)return;const name=answer.trim().replace(/\s+/g,' ');
+  if(!name)return alert('Bitte einen Namen eingeben.');
+  if(c.students.some(x=>x.id!==st.id&&x.name.toLocaleLowerCase('de')===name.toLocaleLowerCase('de')))return alert('Dieser Name existiert bereits in der Klasse.');
+  if(name===st.name)return;
+  st.name=name;persist();render();return;
+ }
+ if(mov){const i=Number(mov.dataset.kpMove),j=i+Number(mov.dataset.dir);if(i<0||j<0||i>=c.students.length||j>=c.students.length)return;
+  [c.students[i],c.students[j]]=[c.students[j],c.students[i]];persist();render();}
+});
+const previousRender=render;
+render=function(){previousRender();redrawManage()};
+const saveBtn=document.getElementById('save');
+saveBtn.addEventListener('click',function(e){
+ if(subject==='Sport'||document.getElementById('art').value!=='Mündliche Mitarbeit'||!student)return;
+ const localToday=new Date().toLocaleDateString('sv-SE');
+ const prior=data.entries.filter(x=>x.student===student&&x.className===current().name&&x.subject===subject&&x.art==='Mündliche Mitarbeit'&&x.date&&new Date(x.date).toLocaleDateString('sv-SE')===localToday);
+ if(prior.length){const name=current().students.find(x=>x.id===student)?.name||'Für diesen Schüler';
+  if(!confirm(name+': Heute wurde bereits '+prior.length+(prior.length===1?' mündlicher Eintrag':' mündliche Einträge')+' gespeichert. Trotzdem einen weiteren Eintrag anlegen?')){e.stopImmediatePropagation();e.preventDefault();}
+ }
+},true);
+render();
+})();
+</script>
+</body></html>
